@@ -1203,6 +1203,29 @@ bool test_set_s(void) {
 	mu_end;
 }
 
+bool test_set_s_to_vector(void) {
+	RzSetS *set_s = rz_set_s_new(HT_STR_DUP);
+	RzPVector *vec = rz_set_s_to_vector(set_s);
+	mu_assert_notnull(vec, "Empty set should give an empty vector.");
+	mu_assert_eq(rz_pvector_len(vec), 0, "Vector should be empty.");
+	rz_pvector_free(vec);
+	rz_set_s_free(set_s);
+
+	set_s = rz_set_s_new(HT_STR_DUP);
+	rz_set_s_add(set_s, "a");
+	rz_set_s_add(set_s, "b");
+	vec = rz_set_s_to_vector(set_s);
+	rz_set_s_free(set_s);
+	mu_assert_notnull(vec, "Vector should not be NULL.");
+	mu_assert_eq(rz_pvector_len(vec), 2, "Vector length wrong.");
+	const char *first = rz_pvector_at(vec, 0);
+	const char *second = rz_pvector_at(vec, 1);
+	bool ok = (RZ_STR_EQ(first, "a") && RZ_STR_EQ(second, "b")) || (RZ_STR_EQ(first, "b") && RZ_STR_EQ(second, "a"));
+	mu_assert_true(ok, "Vector should contain the set elements.");
+	rz_pvector_free(vec);
+	mu_end;
+}
+
 int all_tests() {
 	mu_run_test(test_ht_insert_lookup);
 	mu_run_test(test_ht_update_lookup);
@@ -1236,6 +1259,7 @@ int all_tests() {
 	mu_run_test(test_set_u_intersection);
 	mu_run_test(test_set_u_intersection_reduce);
 	mu_run_test(test_set_s);
+	mu_run_test(test_set_s_to_vector);
 	return tests_passed != tests_run;
 }
 
