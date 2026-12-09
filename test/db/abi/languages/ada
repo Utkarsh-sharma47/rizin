@@ -10,7 +10,16 @@ RUN
 
 NAME=LANGUAGES : ada detection
 FILE=bins/abi_bins/elf/languages/ada/ada_test
-BROKEN=1
+CMDS=<<EOF
+iI~lang
+EOF
+EXPECT=<<EOF
+lang     ada
+EOF
+RUN
+
+NAME=LANGUAGES : ada detection (tree_traversal)
+FILE=bins/abi_bins/elf/languages/ada/tree_traversal
 CMDS=<<EOF
 iI~lang
 EOF
