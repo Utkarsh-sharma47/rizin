@@ -68,6 +68,11 @@ static inline bool check_nim(RzBinSymbol *sym) {
 	return rz_str_endswith(sym->name, ".nim.c");
 }
 
+static inline bool check_ada(RzBinSymbol *sym) {
+	return !strncmp(sym->name, "ada__", 5) ||
+		!strncmp(sym->name, "__gnat_", 7);
+}
+
 /**
  * \brief Tries to detect which language is used in the binary based on symbols and libraries
  *
@@ -75,7 +80,7 @@ static inline bool check_nim(RzBinSymbol *sym) {
  * Mach-O, Java Class and Dex.
  *
  * The current supported languages are: c, cxx, dart, dlang, go, groovy, java, kotlin, msvc,
- * objc, rust, swift.
+ * objc, rust, swift, pascal, nim, ada.
  */
 RZ_API RzBinLanguage rz_bin_language_detect(RzBinFile *binfile) {
 	rz_return_val_if_fail(binfile && binfile->o, RZ_BIN_LANGUAGE_UNKNOWN);
@@ -138,6 +143,9 @@ RZ_API RzBinLanguage rz_bin_language_detect(RzBinFile *binfile) {
 		} else if (strstr(lib, "phobos")) {
 			info->lang = "dlang";
 			return RZ_BIN_LANGUAGE_DLANG;
+		} else if (strstr(lib, "libgnat")) {
+			info->lang = "ada";
+			return RZ_BIN_LANGUAGE_ADA;
 		}
 	}
 	if (is_objc) {
@@ -185,6 +193,9 @@ RZ_API RzBinLanguage rz_bin_language_detect(RzBinFile *binfile) {
 		} else if (check_nim(sym)) {
 			info->lang = "nim";
 			return RZ_BIN_LANGUAGE_NIM;
+		} else if (check_ada(sym)) {
+			info->lang = "ada";
+			return RZ_BIN_LANGUAGE_ADA;
 		}
 	}
 
@@ -249,6 +260,8 @@ RZ_API RzBinLanguage rz_bin_language_to_id(const char *language) {
 		return RZ_BIN_LANGUAGE_PASCAL;
 	} else if (!strcmp(language, "nim")) {
 		return RZ_BIN_LANGUAGE_NIM;
+	} else if (!strcmp(language, "ada")) {
+		return RZ_BIN_LANGUAGE_ADA;
 	}
 	return RZ_BIN_LANGUAGE_UNKNOWN;
 }
@@ -286,6 +299,8 @@ RZ_API const char *rz_bin_language_to_string(RzBinLanguage language) {
 		return "pascal";
 	case RZ_BIN_LANGUAGE_NIM:
 		return "nim";
+	case RZ_BIN_LANGUAGE_ADA:
+		return "ada";
 	default:
 		return NULL;
 	}
