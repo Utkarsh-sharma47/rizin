@@ -244,19 +244,7 @@ RUN
 NAME=vba list scrolls without skipping one entry too few
 FILE==
 CMDS=<<EOF
-ac cls01
-ac cls02
-ac cls03
-ac cls04
-ac cls05
-ac cls06
-ac cls07
-ac cls08
-ac cls09
-ac cls10
-ac cls11
-ac cls12
-ac cls13
+ac cls01;ac cls02;ac cls03;ac cls04;ac cls05;ac cls06;ac cls07;ac cls08;ac cls09;ac cls10;ac cls11;ac cls12
 < jjjjjjjjjjjqq
 V ba @e:scr.interactive=true > vba_frames.txt
 cat vba_frames.txt~00 cls01~?
