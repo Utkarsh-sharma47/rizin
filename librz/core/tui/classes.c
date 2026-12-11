@@ -47,12 +47,10 @@ static void *show_class(RzCore *core, TuiClassMode mode, int *idx, RzBinClass *_
 					continue;
 				}
 			} else {
-				if (*idx > 10) {
+				if (skip > 0) {
 					skip--;
-					if (skip > 0) {
-						i++;
-						continue;
-					}
+					i++;
+					continue;
 				}
 			}
 			if (show_color) {
@@ -93,12 +91,10 @@ static void *show_class(RzCore *core, TuiClassMode mode, int *idx, RzBinClass *_
 					continue;
 				}
 			} else {
-				if (*idx > 10) {
+				if (skip > 0) {
 					skip--;
-					if (skip > 0) {
-						i++;
-						continue;
-					}
+					i++;
+					continue;
 				}
 			}
 
@@ -153,12 +149,10 @@ static void *show_class(RzCore *core, TuiClassMode mode, int *idx, RzBinClass *_
 					continue;
 				}
 			} else {
-				if (*idx > 10) {
+				if (skip > 0) {
 					skip--;
-					if (skip > 0) {
-						i++;
-						continue;
-					}
+					i++;
+					continue;
 				}
 			}
 
@@ -465,11 +459,9 @@ static const char *show_analysis_classes(RzCore *core, TuiClassMode mode, int *i
 	void **iter;
 	rz_pvector_enumerate (classes, iter, i) {
 		SdbKv *kv = *iter;
-		if (*idx > 10) {
+		if (skip > 0) {
 			skip--;
-			if (skip > 0) {
-				continue;
-			}
+			continue;
 		}
 		class_name = sdbkv_key(kv);
 

@@ -240,3 +240,29 @@ EXPECT=<<EOF
 0x00000090  ffff ffff ffff ffff ffff ffff ffff ffff  ................           [?25h[0m[2J[0;0H
 EOF
 RUN
+
+NAME=vba list scrolls without skipping one entry too few
+FILE==
+CMDS=<<EOF
+ac cls01
+ac cls02
+ac cls03
+ac cls04
+ac cls05
+ac cls06
+ac cls07
+ac cls08
+ac cls09
+ac cls10
+ac cls11
+ac cls12
+ac cls13
+< jjjjjjjjjjjqq
+V ba @e:scr.interactive=true > vba_frames.txt
+cat vba_frames.txt~00 cls01~?
+rm vba_frames.txt
+EOF
+EXPECT=<<EOF
+11
+EOF
+RUN
