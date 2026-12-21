@@ -3626,12 +3626,8 @@ static void patch_reloc_riscv(RZ_INOUT RzBuffer *buf_patched, const ut64 patch_a
 	}
 
 	case R_RISCV_PCREL_LO12_I:
-	case R_RISCV_PCREL_LO12_S: {
-		val = S + A - P;
-		ut32 lo12 = RISCV_LO12(val);
-		patch_val_over_mask_32(buf_patched, big_endian, patch_addr, (rel_type == R_RISCV_PCREL_LO12_I) ? RISCV_I_TYPE_IMM_MASK : RISCV_S_TYPE_IMM_MASK, lo12);
+	case R_RISCV_PCREL_LO12_S:
 		break;
-	}
 
 	case R_RISCV_HI20: {
 		val = S + A;
@@ -3901,6 +3897,43 @@ static bool patch_x86_tls_reloc(ELFOBJ *bin, const RzBinElfReloc *rel, ut64 patc
 	}
 	rz_buf_write_at(bin->buf_patched, patch_addr, buf, is_64 ? 8 : 4);
 	return true;
+}
+
+void Elf_(rz_bin_elf_patch_riscv_pcrel_lo12)(RZ_NONNULL ELFOBJ *bin, ut64 GOT) {
+	rz_return_if_fail(bin && bin->buf_patched);
+	if (bin->ehdr.e_machine != EM_RISCV) {
+		return;
+	}
+	RzBinElfReloc *rel, *hi;
+	rz_bin_elf_foreach_relocs(bin, rel) {
+		if ((rel->type != R_RISCV_PCREL_LO12_I && rel->type != R_RISCV_PCREL_LO12_S) || !rel->sym) {
+			continue;
+		}
+		RzBinElfSymbol *label = Elf_(rz_bin_elf_get_symbol)(bin, rel->sym);
+		if (!label) {
+			continue;
+		}
+		const RzBinElfReloc *paired = NULL;
+		rz_bin_elf_foreach_relocs(bin, hi) {
+			if (hi->vaddr == label->vaddr && (hi->type == R_RISCV_PCREL_HI20 || hi->type == R_RISCV_GOT_HI20)) {
+				paired = hi;
+				break;
+			}
+		}
+		if (!paired) {
+			continue;
+		}
+		ut64 val;
+		if (paired->type == R_RISCV_GOT_HI20) {
+			val = Elf_(rz_bin_get_reloc_sym_offset_in_got)(bin, paired->sym) + GOT + paired->addend - paired->vaddr;
+		} else {
+			val = paired->target_vaddr + paired->addend - paired->vaddr;
+		}
+		RISCV_CHECK_NARROWING_32(val, bin->bits);
+		ut64 patch_addr = rel->paddr != UT64_MAX ? rel->paddr : Elf_(rz_bin_elf_v2p)(bin, rel->vaddr);
+		ut32 mask = rel->type == R_RISCV_PCREL_LO12_I ? RISCV_I_TYPE_IMM_MASK : RISCV_S_TYPE_IMM_MASK;
+		patch_val_over_mask_32(bin->buf_patched, bin->big_endian, patch_addr, mask, RISCV_LO12(val));
+	}
 }
 
 void Elf_(rz_bin_elf_patch_relocation)(RZ_NONNULL ELFOBJ *bin, RZ_NONNULL RzBinElfReloc *rel, ut64 S, ut64 Z, ut64 B, ut64 L, ut64 GOT) {
