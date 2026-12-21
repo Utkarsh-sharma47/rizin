@@ -928,3 +928,29 @@ nth      paddr      vaddr bind   type   size lib name
 0x08000450 0x00000450 0x0800034e R_RISCV_BRANCH     .LBB3_1
 EOF
 RUN
+
+NAME=PCREL_LO12_I and PCREL_LO12_S relocs (64 bits)
+FILE=bins/elf/riscv_relocs_pcrel_lo12_64
+CMDS=<<EOF
+pi 9~0x
+EOF
+EXPECT=<<EOF
+lw a0, 0x24(a0)
+sb a0, 0x1c(a1)
+addi a2, a2, 0x285
+addi a3, a3, 0x50
+EOF
+RUN
+
+NAME=PCREL_LO12_I and PCREL_LO12_S relocs (32 bits)
+FILE=bins/elf/riscv_relocs_pcrel_lo12_32
+CMDS=<<EOF
+pi 9~0x
+EOF
+EXPECT=<<EOF
+lw a0, 0x24(a0)
+sb a0, 0x1c(a1)
+addi a2, a2, 0x1c5
+addi a3, a3, 0x50
+EOF
+RUN
